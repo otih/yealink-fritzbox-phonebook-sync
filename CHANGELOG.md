@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-15
+
+### Fixed
+
+- **Docker image rebuilt on a fresh base image (CVE cleanup, no
+  application-code changes).** The weekly Trivy scan of the published
+  `:latest` image reported 38 fixable CRITICAL/HIGH findings — all
+  inherited from the outdated Alpine 3.24 base of the previously
+  built image. The rebuild picks up Alpine 3.25 (via the refreshed
+  `python:3.15-alpine` base) and scans clean: 0 fixable
+  CRITICAL/HIGH findings. Users pinning `:0.16.0` should move to
+  `:0.16.1` — the vulnerable tag stays available but is no longer
+  maintained.
+
+### Changed
+
+- **CI actions updated (dependabot #120–#124):** `docker/login-action`
+  4.7.0 → 4.8.0, `actions/deploy-pages` 4.0.5 → 5.0.1,
+  `anchore/sbom-action` 0.24.3 → 0.24.4 and
+  `github/codeql-action/upload-sarif` 4.39.1 → 4.39.6. All bumps are
+  pinned to commit SHAs; the full CI gate (lint, tests, Trivy build
+  gate, E2E smoke test) ran green on every merge.
+
 ## [0.16.0] - 2026-11-22
 
 ### Changed
