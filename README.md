@@ -343,10 +343,13 @@ Three layers keep the published image safe around the clock:
 
 1. **Build gate** — every image is Trivy-scanned (CRITICAL/HIGH, fixable)
    before it is pushed to GHCR; a finding blocks publication.
-2. **Weekly re-scan** — Mondays 04:00 UTC the published `:latest` image is
-   re-scanned against the current CVE database; findings open a labeled
-   tracking issue automatically and the run goes red.
-3. **Weekly rebuild** — Mondays 04:30 UTC (after the scan) the workflow
+2. **Weekly re-scan** — after the Weekly Image Rebuild completes (Mondays),
+   the published `:latest` image is re-scanned against the current CVE
+   database; findings open a labeled tracking issue automatically and the
+   run goes red. The scan follows the rebuild via `workflow_run`, so it
+   always inspects the image the rebuild just published (or confirmed
+   unchanged) — it can never race a fresh rebuild.
+3. **Weekly rebuild** — Mondays 04:30 UTC the workflow
    compares the base-image digest recorded on the published `:latest`
    image (OCI label `org.opencontainers.image.base.digest`) against the
    current upstream `python:3.15-alpine` digest; on drift it re-runs the

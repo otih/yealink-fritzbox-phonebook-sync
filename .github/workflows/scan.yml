@@ -1,15 +1,25 @@
 name: Vulnerability Scan
 
 on:
-  # Re-scan the published image weekly — the CVE database changes daily,
-  # so a clean build today can have new findings tomorrow.
-  schedule:
-    - cron: '0 4 * * 1'  # Mondays 04:00 UTC
+  # Re-scan the published image after the Weekly Image Rebuild run has
+  # completed. A fixed cron raced the rebuild (observed 2026-12-14: the
+  # 04:00 UTC scan hit the week-old Alpine 3.24 image with 38 findings
+  # while the 04:30 UTC rebuild replaced it an hour later), so the scan
+  # now follows the rebuild via workflow_run and always sees the image
+  # the rebuild just published — or confirmed unchanged, which keeps the
+  # weekly CVE-database re-scan of an unchanged image working (the
+  # rebuild workflow is scheduled weekly and completes even without
+  # drift, so this scan still fires every Monday).
+  workflow_run:
+    workflows: ['Weekly Image Rebuild']
+    types: [completed]
+    branches: [main]
   # Manual trigger
   workflow_dispatch:
-  # Scan during the release process (tag pushes)
-  push:
-    tags: ['v*']
+  # Tag pushes deliberately do NOT trigger this scan: it would inspect the
+  # OLD :latest while the CI build for the new tag is still running and
+  # report phantom findings (observed on the v0.16.0 tag push). The CI
+  # build gate already scans the freshly built tag image before publishing.
 
 env:
   IMAGE: ghcr.io/otih/yealink-fritzbox-phonebook-sync
@@ -23,6 +33,10 @@ jobs:
   scan:
     name: Trivy scan
     runs-on: ubuntu-latest
+    # Only follow successful rebuild runs: a failed rebuild run is its own
+    # red signal (e.g. the CVE gate blocked a drift rebuild); re-scanning
+    # the unchanged old image afterwards would only duplicate that signal.
+    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
 
     steps:
       - name: Scan published image
