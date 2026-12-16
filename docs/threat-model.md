@@ -74,7 +74,7 @@ that. Anyone who can reach the port can attempt to read the phonebook.
 
 | Threat | Existing mitigation |
 |--------|---------------------|
-| **Tampering** — compromised dependency or base image | Zero pip dependencies (stdlib only); base image digest-pinned via `BASE_IMAGE_DIGEST` build-arg and OCI label; CI builds with SBOM attestation + SLSA provenance `mode=max`; Trivy gate blocks CRITICAL/HIGH (fixed) findings before publish; weekly re-scan of the published image with auto-issues; Dependabot for Actions/base image (CON.8.A8/A20) |
+| **Tampering** — compromised dependency or base image | Zero pip dependencies (stdlib only); base image digest-pinned via `BASE_IMAGE_DIGEST` build-arg and OCI label; CI builds with SBOM attestation + SLSA provenance `mode=max`; Trivy gate blocks CRITICAL/HIGH (fixed) findings before publish; weekly re-scan of the published image with auto-issues (chained after the weekly rebuild via `workflow_run`, so it never races a fresh publish); Dependabot for Actions/base image (CON.8.A8/A20) |
 | **Repudiation** — untraceable image provenance | `yfps_build_info{version}` + OCI revision label on every image; each release tag maps 1:1 to a merge commit |
 
 ## Documented risk acceptances

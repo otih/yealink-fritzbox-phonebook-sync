@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Vulnerability scan no longer races the weekly image rebuild.** The
+  scan ran on a fixed Monday 04:00 UTC cron, the rebuild at 04:30 — so
+  the scan could hit the week-old image an hour before the rebuild
+  replaced it (observed 2026-12-14: 38 findings against the old Alpine
+  3.24 image, obsolete one hour later). The scan now triggers via
+  `workflow_run` when the Weekly Image Rebuild completes and always
+  inspects the image the rebuild just published or confirmed unchanged.
+  The weekly CVE-database re-scan of an unchanged image is preserved:
+  the rebuild is scheduled weekly and completes even without drift.
+- **Tag pushes no longer trigger the vulnerability scan.** The tag scan
+  raced the CI build of the new tag and reported phantom findings from
+  the old `:latest` image (observed on the v0.16.0 tag push). The CI
+  build gate already scans the freshly built tag image before
+  publishing; a separate tag scan added only noise.
+
 ## [0.16.1] - 2026-12-15
 
 ### Fixed
